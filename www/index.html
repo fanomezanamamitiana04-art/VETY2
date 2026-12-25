@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VETY2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#211632;color:white;font-family:Arial}
+main{max-width:450px;margin:auto}
+header{text-align:center;padding:25px;color:#ff91c8}
+.card{background:#ffffff12;padding:20px;border-radius:18px;margin-bottom:20px}
+label{display:block;margin:15px 0 7px}
+input,textarea{width:100%;padding:13px;border:0;border-radius:10px;font-size:16px}
+textarea{height:110px}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#ed70ae;color:white;margin-top:12px;font-weight:bold}
+.item{padding:12px;background:#ffffff15;border-radius:10px;margin-top:12px}
+small{color:#ffb8d9}
+</style>
+</head>
+<body>
+<main>
+<header><h1>💌 VETY2</h1><p>Programmez vos messages ❤️</p></header>
+<div class="card">
+<h3>Nouveau message</h3>
+<label>Destinataire</label>
+<input id="dest" placeholder="Nom de la personne">
+<label>Message</label>
+<textarea id="msg" placeholder="Écrivez votre message..."></textarea>
+<label>Date</label>
+<input id="date" type="date">
+<label>Heure</label>
+<input id="heure" type="time">
+<button onclick="save()">Programmer le message</button>
+</div>
+<div class="card">
+<h3>Mes messages programmés</h3>
+<div id="list">Aucun message.</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function get(){return JSON.parse(localStorage.getItem("vety2")||"[]")}
+function save(){
+let dest=$("dest").value.trim(),msg=$("msg").value.trim(),date=$("date").value,heure=$("heure").value;
+if(!dest||!msg||!date||!heure){alert("Remplissez tous les champs.");return}
+if(new Date(date+"T"+heure)<=new Date()){alert("Choisissez une date future.");return}
+let a=get();a.push({id:Date.now(),dest,msg,date,heure});
+localStorage.setItem("vety2",JSON.stringify(a));
+$("dest").value="";$("msg").value="";$("date").value="";$("heure").value="";
+show();alert("Message enregistré !");
+}
+function del(id){localStorage.setItem("vety2",JSON.stringify(get().filter(x=>x.id!==id)));show()}
+function show(){
+let list=$("list");list.innerHTML="";
+let a=get();
+if(!a.length){list.textContent="Aucun message.";return}
+a.forEach(x=>{
+let d=document.createElement("div");d.className="item";
+let t=document.createElement("b");t.textContent="👤 "+x.dest;
+let m=document.createElement("p");m.textContent=x.msg;
+let s=document.createElement("small");s.textContent=x.date+" à "+x.heure;
+let b=document.createElement("button");b.textContent="Supprimer";b.onclick=()=>del(x.id);
+d.append(t,m,s,b);list.appendChild(d);
+});
+}
+show();
+</script>
+</body>
+</html>
